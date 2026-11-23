@@ -89,13 +89,58 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
-```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+
+## Antwoord ex1
+
+Maak gebruik van de ideale gaswet in de boltzmann vorm:
+
+$PV = Nk_BT$ wordt $V = \frac{V}{N} = \frac{k_BT}{N}$
+
+N is hier het aantal moleculen en T wordt aangenomen dat dit 293 K is
+
+```python
+kubus = 1.6e-9**3  #gegeven kubus ribben
+print(kubus)
+
+# Ideale gaswet gebruiken
+
+V = (1.38e-23)*293 / 10**6
+
+print(V)
+
+# vervolgens hiermee de fictionele kubus ribben berekenen
+
+L = V**(1/3)
+print(f"{L:.1e}, dit komt overeen met de ribben van de kubus")
+
 ```
+
+## Antwoord ex2, ex3 en ex4
+
+Hier neem ik aan dat de massa voor een "lucht molecuul" 0.02896 kg/mol is.
+
+Avogadro's constante: 6.0221408e+23 molecules/mol
+
+dus $m = \frac{M}{N_A}$
+
+```python
+m = 0.02896/(6.0221408e23)
+
+v = np.sqrt(2*(1.38e-23)*293 / m)
+
+print(f"{v:.0e} m/s is de gemiddelde snelheid van een molecuul")
+```
+
+```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume m
+N = 40                         # Aantal deeltjes n
+V_0 = 1                        # Startsnelheid van deeltjes nm/s
+RADIUS = 0.3                   # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen s
+```
+
+DT is op deze manier gekozen zodat de afgelegde afstand in de berekening later ongeveer 10% is van de radius. Dit komt omdat DT in de aftand formule ervoor zorgt dat V0 cancelt, hierdoor kan de programma vaker controleren wat de positie is van het deeltje en voorkomt dit dat er botsingen gemist worden.
+
 
 ### Particle class
 Ons `ParticleClass` definieert van een deeltje de massa $m$, snelheid $v$, positie $r$, en straal $R$. De positie moet per tijdstap bepaald worden. 
@@ -186,7 +231,8 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 
 ```{solution} ex-recap-5
 Jouw antwoord hier...
-### YOUR CODE HERE ###
+
+**Voor de positie hier geldt dat de posities van elk deeltje doormiddel van random.uniform verdeeld is over het totale oppervlak van de plot. De snelheid is gelijk voor elk deeltje, omdat de snelheid van elke deeltje dezelfde magnitude heeft, hoewel de snelheden in richting kunnen verschillen. Dit komt door de magnitude berekening voor vy waar de rest cancelt en alleen V0 overblijft**
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
@@ -212,7 +258,8 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 
 ```{solution} ex-recap-6
 Jouw antwoord hier...
-### YOUR CODE HERE ###
+
+**In de functie handle_collisions wordt voor elk deeltje en het eerstvolgende deeltje steeds gecontroleerd of collide_detection True is, waardoor particle_collision deze botsing kan opnemen. Hierdoor wordt voorkomen dat in de programma een dubbele botsing kan worden opgenomen omdat het voor elk deeltje steeds word nagegaan doormiddel van de i+1 functie, waardoor j altijd groter is dan i en dus twee verschillende deeltjes worden gecontroleerd.**
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -248,6 +295,9 @@ def take_time_step(particles):
     handle_collisions(particles)
     handle_walls(particles)  
 
+
+    collisions = handle_collisions(particles)
+    return collisions
 ```
 
 ### Uitvoeren simulatie en tonen resultaat
@@ -321,10 +371,20 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
-
+    total_energy = sum(p.kin_energy for p in particles)
+    energy_tot.append(total_energy)
+time = np.arange(1,101)*DT
 # plot de figuur van de kinetische energie als functie van de tijd. 
-### YOUR CODE HERE ###
+plt.figure()
+plt.plot(time,energy_tot,label="kin energie")
+plt.xlabel("tijd (s)")
+plt.ylabel("Energie)")
+plt.legend()
+plt.show()
+
+print(f"Maximum is {max(energy_tot)}")
+print(f"Minimum is {min(energy_tot)}")
+print(f"Difference is {max(energy_tot)-min(energy_tot)}")
 ```
 
 ```{exercise} 
@@ -334,7 +394,8 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 
 ```{solution} ex-recap-8
 Jouw antwoord hier...
-### YOUR CODE HERE ###
+
+**De reden waarom er zulke kleine variaties onstaan in de schaal van 10^-15 J, komt door afronding errors in elke python berekening voor de nieuwe snelheid van een deeltje, welke vervolgens accumuleren en variates in de totale kinetische energie veroorzaken**
 ```
 
 
@@ -365,6 +426,77 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 - Leg uit waarom dat een acceptabele benadering is wanneer je veel deeltjes botsingen per tijdseenheid hebt.
 - Voor wie een uitdaging wil: maak een grafiek met het aantal botsingen per tijdseenheid. Dit om bovenstaande benadering verder te verantwoorden.
 ```
+
+
+## Uitleg:
+**De code hier controleert of deeltje p1 en p2 botsen en als dit wel zo is, p2 dan in ignore_list wordt gestopt. Hierdoor gaat de programma ervan uit dat het deeltje niet binnen een kort interval nog een keer botst, omdat het deeltje in ignore_list vervolgens wordt overgeslagen voor de iteratie door de continue functie. Hierdoor wordt de programma dus sneller, en het zal ook een redelijke approximation zijn.**
+
+```python
+
+def handle_collisions(particles):
+    ignore_list = []
+    collisions = 0
+    for i, p1 in enumerate(particles):
+        if p1 in ignore_list:
+            continue
+        for j, p2 in enumerate(particles):
+            if p1 is p2:
+                continue                
+            if collide_detection(particles[i], particles[j]):
+                particle_collision(particles[i], particles[j])
+                ignore_list.append(p2)
+                collisions += 1
+
+    return collisions
+
+
+particles = []
+
+# Meteen de posities van de deeltjes zodanig aangepast zodat ze op de positie van botsing staan
+A = ParticleClass(m=1, v=[1,0], r=[-0.59,0], R=0.3)
+B = ParticleClass(m=1, v=[0,0], r=[0,0], R=0.3)
+C = ParticleClass(m=1, v=[-1,0], r=[0.59,0], R=0.3)
+
+particles = [A, B, C]
+
+for p in particles:
+    print(p.v)
+
+handle_collisions(particles)
+
+print("Na botsing:")
+for p in particles:
+    print(p.v)
+
+
+```
+
+***Hier botsen twee deeltjes A en C tegelijkertijd naar B. Dus beide deeltjes overlappen op hetzelfde moment met B. Via handle_collisions wordt een deeltje in ignore_list gestopt nadat deze heeft gebotst en slaat deze de volgende keer over. Na het runnen van de code veranderen de snelheden niet van twee deeltjes, maar van alle drie. Dit komt omdat de code controleert of p1 in ignore_list staat en niet p2***
+
+```python
+# maken van de plot voor botsingen, counter toegevoegd en time step functie handle_collisions counter toegevoegd
+
+particles = []
+create_particles(particles)
+
+collision_counts = []
+
+for i in range(1000):
+    n = take_time_step(particles)
+    collision_counts.append(n)
+
+time = np.arange(1,1001)*DT
+
+plt.plot(time, np.array(collision_counts) / DT)
+plt.xlabel("Tijd")
+plt.ylabel("Aantal botsingen per tijdseenheid")
+plt.title("Botsingsfrequentie")
+plt.show()
+```
+
+## Uitleg bij de plot:
+
+**Na het verhogen van de steps in range en time, is het aantal botsingen per periode best wel gelijk, maar aan het begin is er een piek. Als eerste opzicht leek dit best wel raar, maar na het bedenken dat de generatie van de deeltjes willekeurig is zoals aangegeven aan het begin van de notebook, zou deze piek zeer waarschijnlijk veroorzaakt worden doordat deeltjes inelkaar worden gegenereerd en meteen met elkaar overlappen wat resulteert in een hoge botsingen per tijds interval**
 
 
 ````{tip} Nog sneller
