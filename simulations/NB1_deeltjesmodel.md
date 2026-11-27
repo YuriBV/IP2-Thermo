@@ -349,7 +349,7 @@ Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystm
 ```
 
 ```{solution} ex-intro-3
-De runtime is {eval}`<2149.68701171875x>` korter.
+De runtime is <2149.68701171875x> korter.
 ```
 
 ```python
@@ -712,7 +712,7 @@ Herinner wat we in Q1 hebben gedaan bij de basics van een numerieke simulatie...
 ```
 
 ```{solution} ex-deeltjesmodel-6
-Uiteindelijk wordt de energie hier nul
+Uiteindelijk wordt de energie van het deeltje hier nul. Het deeltje staat stil op een hoogte van 0 op het einde, en heeft dus al haar kinetische en potentiele energie verloren
 ```
 
 Een optie om de simulatie te verbeteren is de tijdstap $\Delta t$ kleiner te maken, maar dan hebben we ook meer geduld meer nodig - het aantal berekeningen schaalt met $\frac{1}{\Delta t}$. Een tweede optie is een meer directe oplossing: We weten dat $a = \mathrm{const.}$ en daarom weten we ook de bewegingsvergelijking van het deeltje!
@@ -884,7 +884,7 @@ Nu je een beetje weet hoe een numeriek model werkt, hoe je boundaries kunt opgev
 ```
 
 ```{solution} ex-deeltjes_10
-1. De voorwaarde is dat de afstand onderling maar 2 R is zowel in de x als de y richting. namelijk als de afstand van middelpunt tot middelpunt 2R bedraagt dan raken ze elkaar
+1. De voorwaarde is dat de afstand onderling maar 2 R is, namelijk als de afstand van middelpunt tot middelpunt 2R bedraagt dan raken ze elkaar
 ```
 
 ```python tags=["NB1_botsingsvoorwaarde"]
@@ -1038,7 +1038,7 @@ Wat is de beperkende factor in ons script om het aantal botsingen als functie va
 ```
 
 ```{solution} ex-deeltjes-12
-Jouw antwoord
+In dit geval komt het eerste cijfer van pi voor de komma voor, namelijk 3. 
 ```
 
 
@@ -1169,7 +1169,7 @@ class ParticleClass:
 #gebruik van een numpy function voor de afstand ?
 # Simulation parameters
 dt = 0.1         # time step
-num_steps = 530  # number of time steps
+num_steps = 600  # number of time steps
 m1 = 1.0
 m2 = 50.0
 
@@ -1233,12 +1233,12 @@ def update(frame):
         ### YOUR CODE HERE ###
         counter += 1
     dot.set_data([particleB.r[0]], [particleB.r[1]])
-    if particleB.r[0]**2>100: 
-        particleB.v[0] = -particleB.v[0]
-        counter += 1
-    if particleB.r[1]**2>100: 
-        particleB.v[1] = -particleB.v[1]
-        counter += 1
+    # if particleB.r[0]**2>100: 
+    #     particleB.v[0] = -particleB.v[0]
+    #     counter += 1
+    # if particleB.r[1]**2>100: 
+    #     particleB.v[1] = -particleB.v[1]
+    #     counter += 1
     return dot, counter_text
 
 # Create animation
@@ -1247,6 +1247,7 @@ ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, i
 # For Jupyter notebook:
 from IPython.display import HTML
 HTML(ani.to_jshtml())
+#Komt geen digit van pi uit... ook niet als m2 = 100.0 geldt
 ```
 
 ```{exercise}
