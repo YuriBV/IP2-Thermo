@@ -23,6 +23,8 @@ Zie voor de verdere inhoudelijke achtergrond de [Feynman lectures on Physics](ht
 Eerst nemen we de pakketten van Python en de constanten voor de simulatie over. 
 
 ```python tags=["NB4_init_1"]
+testtest
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
