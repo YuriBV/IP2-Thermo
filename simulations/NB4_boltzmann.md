@@ -23,7 +23,7 @@ Zie voor de verdere inhoudelijke achtergrond de [Feynman lectures on Physics](ht
 Eerst nemen we de pakketten van Python en de constanten voor de simulatie over. 
 
 ```python tags=["NB4_init_1"]
-testtest
+
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -167,7 +167,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-1,1])*V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -178,9 +182,40 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+particles = []
+create_uniform_particles(particles)
+def calculate_num_steps():
+    return int(np.ceil(2 * BOX_SIZE_0 / (V_0 * DT)))
 
-#def calculate_num_steps():
-#    return ...
+energy_x = []
+energy_y = []
+
+
+
+
+for i in range(calculate_num_steps()):
+    take_time_step(particles)
+
+    total_x = 0
+    total_y = 0
+
+    for p in particles:
+        total_x += 0.5 * p.m * p.v[0]**2
+        total_y += 0.5 * p.m * p.v[1]**2
+
+    energy_x.append(total_x)
+    energy_y.append(total_y)
+
+times = np.arange(1, calculate_num_steps() + 1) * DT
+
+plt.figure()
+plt.plot(times, energy_x, label="Energie x")
+plt.plot(times, energy_y, label="Energie y")
+
+plt.xlabel("Time")
+plt.ylabel("Kinetic energy")
+plt.legend()
+plt.show()
 
 ### YOUR CODE HERE ###
 ```
@@ -199,7 +234,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 
 ```python
 particles = []
-
+num_steps = 100
 create_uniform_particles(particles)
 for i in range(num_steps):
     take_time_step(particles)
@@ -211,7 +246,7 @@ plt.figure()
 plt.xlabel('Speed')
 plt.ylabel('Count')
 
-plt.hist(speeds, bins=10, fill='True', density=True)
+plt.hist(speeds, bins=10, fill='True',edgecolor="black", density=True)
 
 plt.show()
 
