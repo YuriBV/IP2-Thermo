@@ -223,7 +223,13 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
     temp = 0.0 
+    k = 1.380649e-23 #boltzmannconstante J/K
+    f = 2
     ### YOUR CODE HERE ###
+    m_eenheid = 0.02896/(6.0221408e23) #massa 1 'luchtmolecuul'
+    v_eenheid = 1e-9 #nm/s ---> m/s
+    gemKE = np.mean([p.kin_energy for p in particles]) * m_eenheid * (v_eenheid**2)
+    temp = (2*gemKE)/(f*k)
     return temp
 ```
 
@@ -247,13 +253,17 @@ for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
     ### YOUR CODE HERE ###
-
+    temperatures[i] = temperature(particles)
 plt.figure()
 plt.xlabel('Time')
 plt.ylabel('Temperature')
 # plotten van tijd tegen temperatuur
 ### YOUR CODE HERE ###
+plt.plot(times, temperatures)
 plt.show()
+#opmerkingen: temperatuur constant maar wel bizar hoog, komt misschien doordat kinetische energie niet in de juiste
+#eenheid zit ---> dit klopt, Na aanpassingen is de temperatuur erg laag. Moleculen bewegen daarentegen wel erg langzaam
+#dus zou kunnen
 ```
 
 <!-- #region tags=[] -->
@@ -348,7 +358,10 @@ pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
 ### YOUR CODE HERE ###
-
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
@@ -356,7 +369,7 @@ plt.ylabel('Pressure [a.u.]')
 plt.plot(times, pressures, '-r')
 
 plt.show()
-
+#omdat er weinig deeltjes zijn levert het een hoge piek op als een aantal deeltjes toevallig botsen. deze pieken zouden veel minder zijn als er meer deeltjes aanwezig zouden zijn
 ```
 
 <!-- #region tags=[] -->
@@ -377,7 +390,27 @@ Zet je initiële waarden weer terug.
 
 ```python tags=[]
 ### YOUR CODE HERE ###
+N = 400 #400 deeltjes!
+BOX_SIZE_0 = np.sqrt((400/0.4)) #zoveel ruimte is er nodig voor de deeltjes
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
 
+create_particles(particles)
+for i in range(100): #zelfde weer maar dan voor waarden
+    take_time_step(particles)
+    pressures[i] = pressure
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+N = 40
+BOX_SIZE_0 = 10 #terugzetten naar initiele waarden
+#er is inderdaad sprake van lagere pieken bij een hoger aantal deeltjes. 
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -426,7 +459,17 @@ times = np.linspace(1, N_steps, N_steps)
 create_particles(particles)
 
 ### YOUR CODE HERE ###
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
 
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -434,10 +477,12 @@ Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit 
 ```{exercise}
 :label: ex-druktemp-7
 We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de voorfactoren die we voor de constanten hebben gevonden, maar daar komt niet de 10 bar uit van de fietsband die we wilden modelleren. Verklaar waardoor dit komt.
+
 ```
 
 ```{solution} ex-druktemp-7
 ### YOUR CODE HERE ###
+Ten eerste zitten er veel meer moleculen per volume in een fietsband, ten tweede is de startsnelheid veel lager dan in de werkelijkheid, en ten slotte wordt er gebruik gemaakt van een 2d model.
 ```
 
 
@@ -450,6 +495,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 
 ```{solution} ex-druktemp-8
 ### YOUR CODE HERE ###
+Elke tijdstap wordt er een nieuw gemiddelde gevormd uit een oud gemiddelde met de nieuwste drukmeting (dit kan dus de benaming voortschrijdend verklaren), daarnaast zie je dat het gewicht van deze metingen exponentieel afneemt, omdat een kleinere k zwaarder weegt dan een hogere.
 ```
 
 
