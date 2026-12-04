@@ -23,6 +23,8 @@ Zie voor de verdere inhoudelijke achtergrond de [Feynman lectures on Physics](ht
 Eerst nemen we de pakketten van Python en de constanten voor de simulatie over. 
 
 ```python tags=["NB4_init_1"]
+
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -165,7 +167,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-1,1])*V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -176,9 +182,40 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+particles = []
+create_uniform_particles(particles)
+def calculate_num_steps():
+    return int(np.ceil(2 * BOX_SIZE_0 / (V_0 * DT)))
 
-#def calculate_num_steps():
-#    return ...
+energy_x = []
+energy_y = []
+
+
+
+
+for i in range(calculate_num_steps()):
+    take_time_step(particles)
+
+    total_x = 0
+    total_y = 0
+
+    for p in particles:
+        total_x += 0.5 * p.m * p.v[0]**2
+        total_y += 0.5 * p.m * p.v[1]**2
+
+    energy_x.append(total_x)
+    energy_y.append(total_y)
+
+times = np.arange(1, calculate_num_steps() + 1) * DT
+
+plt.figure()
+plt.plot(times, energy_x, label="Energie x")
+plt.plot(times, energy_y, label="Energie y")
+
+plt.xlabel("Time")
+plt.ylabel("Kinetic energy")
+plt.legend()
+plt.show()
 
 ### YOUR CODE HERE ###
 ```
@@ -197,7 +234,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 
 ```python
 particles = []
-
+num_steps = 100
 create_uniform_particles(particles)
 for i in range(num_steps):
     take_time_step(particles)
@@ -209,7 +246,7 @@ plt.figure()
 plt.xlabel('Speed')
 plt.ylabel('Count')
 
-plt.hist(speeds, bins=10, fill='True', density=True)
+plt.hist(speeds, bins=10, fill='True',edgecolor="black", density=True)
 
 plt.show()
 
@@ -240,7 +277,7 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
-plt.stairs(norm_counts, bins, fill='True')
+plt.stairs(norm_counts, bins,edgecolor="black", fill='True')
 plt.show()
 ```
 
@@ -369,9 +406,46 @@ for i in range(5000):
 
 norm_counts = tot_counts / 20
 
-def maxwell2d(v,a):
-### YOUR CODE HERE ###
+centres = (bins[:-1] + bins[1:]) / 2
+
+def maxwell2d(v, a):
+    return 2 * a * v * np.exp(-a * v**2)
+
+popt, pcov = curve_fit(maxwell2d,centres,norm_counts)
+
+a = popt[0]
+
+v = np.linspace(0, 3*V_0, 500)
+plt.stairs(norm_counts, bins, fill=True, label="Simulatie")
+plt.plot(v, maxwell2d(v, a), 'r-', label="Fit")
+plt.legend()
+plt.show()
+
+print(f"Alpha = {a:.3f}")
+
+print()
+
+m = 1
+k_B = 1
+
+T_fit = m / (2 * k_B * a)
+T_theorie = m * V_0**2 / (2 * k_B)
+
+print(f"Temperatuur uit fit: {T_fit:.3f}")
+print(f"Theoretische temperatuur: {T_theorie:.3f}")
 ```
+
+### Antwoord en uitleg
+
+Volgens het equipartitiebeginsel geldt in twee dimensies
+dat $k_B * T = 0.5 * m * V_0**2.$
+
+Met $m = 1$, $V_0 = 1$ en $k_B = 1$ verwachten we dus
+een temperatuur van 0.5.
+
+De temperatuur uit de fit komt redelijk overeen met de
+theoretische temperatuur. Het verschil kan ontstaan zijn, net zoals in eerdere simulaties, de kleine hoeveelheid deeltjes of de kleine tijds opname van de simulatie. Die kunnen zorgen voor een fluctuatie in het resultaat omdat dit veel meer een grove benadering wordt.
+
 
 ```{exercise}
 :label: ex-boltzmann-4
@@ -390,5 +464,65 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+particles = []
+create_uniform_particles(particles)
+
+for p in particles[:N//2]:
+    p.m = 4.0
+
+for i in range(5000):
+    take_time_step(particles)
+
+speeds_licht = [np.linalg.norm(p.v) for p in particles if p.m == 1]
+
+speeds_zwaar = [np.linalg.norm(p.v) for p in particles if p.m == 4]
+
+plt.hist(speeds_licht, bins=20, density=True,
+         alpha=0.5, label="m = 1")
+
+plt.hist(speeds_zwaar, bins=20, density=True,
+         alpha=0.5, label="m = 4")
+
+plt.xlabel("Speed")
+plt.ylabel("Probability density")
+plt.legend()
+plt.show()
+
+#De uitbreiding is hier dat we de kinetische energie distributie gaan bekijken voor de twee groepen
+# De verwachting is zoals eerder in deze notebook dat dit het gemiddelde van de twee groepen zal moeten aannemen
+# De verwachtte gemiddelde is 2.0 + 0.5 / 2 = 1.25
+
+energy_licht = []
+energy_zwaar = []
+
+for i in range(5000):
+    take_time_step(particles)
+
+    energy_licht.append(np.mean([p.kin_energy for p in particles if p.m == 1]))
+    energy_zwaar.append(np.mean([p.kin_energy for p in particles if p.m == 4]))
+
+
+times = np.arange(1, 5001) * DT
+
+plt.plot(times, energy_licht, label="m = 1")
+plt.plot(times, energy_zwaar, label="m = 4")
+
+plt.axhline(1.25, color="black", linestyle="--", label="Theorie")
+
+plt.xlabel("Time")
+plt.ylabel("Gemiddelde kinetische energie")
+plt.legend()
+plt.show()
+
+
+```
+
+### Uitbreiding toelichting (kort)
+
+Hier is gekozen om zoals eerder in deze notebook de equilibrium beginsel te bekijken voor de kinetische energie van het systeem voor alle deeltjes in de simulatie. Voor elk groep deeltjes wordt de kinetische energie opgeslagen en gessommeerd en daarvan wordt het gemiddelde berekent. De verwachting is dan dus ook $ E = \frac{1}{2} * 1 * 1^2 = 0.5$ en $ E = \frac{1}{2} * 4 * 1^2 = 2$ en het gemiddelde wordt dan 1.25. Na het plotten van beide kinetische energieen over de tijd is te zien dat het gemiddelde inderdaad rond 1.25 zweeft.
+
+In de code wordt tevens steeds de gemiddelde waarde in de energie lijsten gestopt omdat de equipartitie beginsel ook de gemiddelde kinetische energie aanneemt. Beide manieren zouden hetzelfde geven als uitkomst.
+
+```python
 
 ```
