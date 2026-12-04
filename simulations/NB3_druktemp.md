@@ -28,6 +28,10 @@ Bij het maken van deze module kun je de Feynman lectures on Physics erg goed geb
 Eerst roepen we de juiste pakketten van Python aan en bepalen we de waardes van de constanten van onze simulatie.
 <!-- #endregion -->
 
+```python
+testestestest
+```
+
 ```python tags=["NB3_init"]
 import numpy as np
 import matplotlib.pyplot as plt
@@ -222,8 +226,20 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
+    m_factor = 4.81e-26
+    v_factor = 400
     temp = 0.0 
-    ### YOUR CODE HERE ###
+    k = 1.380649e-23
+    f=2
+    energies = []
+    for p in particles:
+        energies.append(p.kin_energy)
+
+    average_energy = np.mean(energies)
+
+    echte_energie = average_energy * m_factor * v_factor**2
+
+    temp += 2*(echte_energie) / (f*k)
     return temp
 ```
 
@@ -239,20 +255,23 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 # ruimte voor uitwerking
 
 particles = []
+lengte =1e-9
+velocity_factor = 400
+time_f = lengte / velocity_factor
 temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+times = np.linspace(1, 100, 100)*DT*time_f
 
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time (s)')
+plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times,temperatures,label='Temperature')
 plt.show()
 ```
 
@@ -347,7 +366,10 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -358,6 +380,10 @@ plt.plot(times, pressures, '-r')
 plt.show()
 
 ```
+
+## Antwoord: Uitleg voor de pieken
+
+De druk wordt steeds berekent door de verandering in impuls, en aangezien dat de lengte van de doos en de tijdstap gelijk zijn, zijn de berekende pieken volledig afhankelijk van de veranderingen van impuls van de deeltjes. Dus, een hogere piek houdt in dat veel meer deeltjes tegelijk impuls overdragen, terwijl kleine pieken betekent dat juist minder deeltjes dit doen. Geen pieken betekent dus dat er geen deeltjes impuls overdragen.
 
 <!-- #region tags=[] -->
 ## Verbeteren van code: middelen
@@ -378,6 +404,28 @@ Zet je initiële waarden weer terug.
 ```python tags=[]
 ### YOUR CODE HERE ###
 
+N = 400
+BOX_SIZE_0 = np.sqrt((400/0.4))
+
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
+N = 40
+BOX_SIZE_0 = 10
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -425,7 +473,19 @@ times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+pressure = 0.0 
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+gemiddelde_druk = np.mean(pressures)
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.axhline(np.mean(pressures),linestyle='--',label=f'Gem. druk = {gemiddelde_druk:.2f}')
+
+plt.plot(times, pressures, '-r')
+plt.legend()
+plt.show()
 
 ```
 
@@ -437,7 +497,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+## De belangrijkste reden dat de waarden niet zullen overeenkomen is omdat een fietsband 3 dimensionaal is en de simulatie steeds 2 dimensionaal is. Druk wordt berekend in Newton per vierkante meter, terwijl we hier steeds Newton per meter berekenen, dat is niet hetzelfde. ##
 ```
 
 
@@ -449,7 +509,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+## De naamgeving komt doordat er telkens een gewogen gemiddelde wordt genomen van 0.1 keer de huidige waarde en 0.9 keer de laatste waarde. De plot daalt telkens ook exponentieel, omdat voor elke nieuwe waarde, de bijdrage van eerdere waarden steeds minder meeweegt vanwege $(1-\alpha)^n$. En die daling is terug te zien in de plot ##
 ```
 
 
@@ -479,8 +539,17 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+theoretisch = 40/100 * (1/2)
+
+print(f"De theoretische waarde is {theoretisch} en de waarde uit de code is {gemiddelde_druk:.2f}")
+
+afwijking = abs(gemiddelde_druk - theoretisch) / theoretisch * 100
+
+print(f"Het verschil is {afwijking:.2f}%")
 ```
+
+### Dit komt redelijk dichtbij de theoretische waarde maar wijkt af met ongeveer 30%. De reden hiervoor zou zijn doordat de simulatie weinig deeltjes bevat, over een korte periode simuleert en de gelimiteerde straal van de deeltjes
+
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
 
@@ -493,7 +562,38 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+### In 3D hebben we een volume V = L³ in plaats van een
+oppervlakte $A = L²$
+
+Omdat we nu drie richtingen hebben in plaats van twee,
+wordt de factor 1/2 vervangen door 1/3.
+
+De formule voor druk wordt dus:
+
+$P = mN/(3V) * <v²>$
+
+Voor de temperatuur in 3D:
+
+$3/2 * kT = 1/2 * m<v²>$
+
+Dus:
+
+$m<v²> = 3kT$
+
+Als we dit invullen in de formule voor de druk krijgen we:
+
+$PV = Nk_bT$
+
+Uit de ideale gaswet $PV = nRT$.
+
+En $N = n * N_A$, dus:
+
+$nRT = n * N_A * k_bT$
+
+De relatie tussen de
+constanten is dus:
+
+$R = N_A * k$ 
 ```
 
 
@@ -519,14 +619,68 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```
 
 ```python
-### YOUR CODE HERE ###
+N = 2* 40
+BOX_SIZE_0 = 10*np.sqrt(2)
+
+
+
+particles = []
+N_steps = 5000
+pressures = np.zeros(N_steps, dtype=float)
+
+create_particles(particles)
+
+pressure = 0.0
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+breedte = max(pressures) - min(pressures)
+standaardafwijking = np.std(pressures)
+
+print(f"Breedte is {breedte:.3f}")
+print(f"Standaardafwijking is {standaardafwijking:.3f}")
+
+plt.hist(pressures, bins=30,edgecolor="black")
+plt.xlabel('Pressure [a.u.]')
+plt.ylabel('Frequency')
+plt.show()
 ```
 
 ```python
+breedte_40 = 1.077
+breedte_80 = 0.794
+std_40 = 0.152
+std_80 = 0.128
 
+a = np.log(breedte_40 / breedte_80) / np.log(2)
 
+breedte_groot = breedte_40 * (10**23 / 40)**(-a)
 
+print(f"Exponent is {a:.3f}")
+print(f"Statistische variatie is {breedte_groot:.3e}")
+
+# gebruik maken van std geeft een andere waarde
+# verschillende manieren van "breedte" dus, eentje met grootste en kleinste waarden voor druk, de andere met de std
+
+a = np.log(std_40 / std_80) / np.log(2)
+
+std_groot = std_40 * (10**23 / 40)**(-a)
+print()
+print(f"Exponent via std is {a:.3f}")
+
+print(f"Statistische variatie via std is {std_groot:.3e}")
 ```
+
+We zien dat zowel de spreidingsbreedte als de
+standaardafwijking afneemt als het aantal deeltjes toeneemt.
+
+Bij 10^23 deeltjes is de geschatte statistische variatie
+heel klein, waardoor de druk vrijwel constant lijkt.
+
+Dit is wel een grove schatting, omdat we schatten
+op basis van slechts twee metingen.
 
 ```python
 
