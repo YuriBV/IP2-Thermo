@@ -526,6 +526,18 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 
 ```python
 ### YOUR CODE HERE ###
+#gemiddelde druk uit de simulatie
+print(len(pressures))
+p_sim = np.mean(pressures)
+
+#gemiddelde druk volgens theorie
+a = BOX_SIZE_0 ** 2
+m = particles[0].m
+mean_v2 = np.mean([np.dot(p.v, p.v) for p in particles]) #gem v^2
+p_theorie = (m * N / area) * (mean_v2 / 2.0)
+print("Gemiddelde druk (simulatie):", p_sim)
+print("Gemiddelde druk (theorie):", p_theorie)
+print("Verschil =", (abs(p_sim - p_theo) / p_theo)*100, '%')
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -540,6 +552,24 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
 ### YOUR CODE HERE ###
+Er is sprake van 3 dimensies, dus dan krijgen we
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
+$$ 
+Voor de temperatuur geldt dan vervolgens: 
+$$\frac{3}{2} \cdot k_bT = \frac{1}{2} m\left< v^2\right>$$
+Oftewel $k_bT = \frac{1}{3} m\left< v^2\right> $.
+Dit in de drukformule geeft
+$P = \frac{N}{V}k_bT$
+
+Uit de ideale gaswet $P = \frac{nRT}{V}$.
+
+$Nk_b =(n \cdot N_A) \cdot k_b = n \cdot (N_A \cdot k_b) = nR$
+
+
+Dus voor de relatie tussen de constanten geldt:
+
+$R = N_A \cdot k_b$ 
 ```
 
 
